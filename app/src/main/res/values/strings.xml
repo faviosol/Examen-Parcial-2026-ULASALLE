@@ -1,3 +1,25 @@
 <resources>
     <string name="app_name">JuegoColores</string>
+    <string name="titulo_juego">Juego de Colores</string>
+    <string name="bienvenida">Bienvenido</string>
+    <string name="instrucciones">Se mostrará un color en pantalla y debes presionar el botón que corresponda a ese color. Tienes 30 segundos para conseguir el mayor puntaje posible.</string>
+    <string name="iniciar_juego">Iniciar Juego</string>
+    <string name="que_color">¿Qué color es este?</string>
+    <string name="puntaje">Puntaje: </string>
+    <string name="tiempo">Tiempo: </string>
+    <string name="segundos">s</string>
+    <string name="correcto">¡Correcto!</string>
+    <string name="incorrecto">¡Incorrecto!</string>
+    <string name="resultado">Resultado</string>
+    <string name="puntaje_obtenido">Puntaje obtenido: </string>
+    <string name="puntaje_mas_alto">Puntaje más alto: </string>
+    <string name="historial">Historial de partidas</string>
+    <string name="partida">Partida </string>
+    <string name="volver_jugar">Volver a jugar</string>
+    <string name="color_rojo">Rojo</string>
+    <string name="color_verde">Verde</string>
+    <string name="color_azul">Azul</string>
+    <string name="color_amarillo">Amarillo</string>
+    <string name="color_naranja">Naranja</string>
+    <string name="color_morado">Morado</string>
 </resources>
