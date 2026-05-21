@@ -14,6 +14,8 @@ import com.solorzano.juegocolores.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+// onIniciarJuego es un callback: la pantalla no sabe a dónde navegar, solo avisa que el botón fue presionado
+// La navegación real ocurre en NavGraph
 fun WelcomeScreen(onIniciarJuego: () -> Unit) {
     Scaffold { padding ->
         Column(

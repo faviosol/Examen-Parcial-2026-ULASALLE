@@ -30,15 +30,19 @@ import androidx.compose.foundation.verticalScroll
 @Composable
 fun GameScreen(viewModel: GameViewModel, onJuegoTerminado: () -> Unit) {
 
+    // collectAsState convierte el StateFlow del ViewModel en un estado que Compose puede observar
+    // Cada vez que el valor cambia en el ViewModel, Compose redibuja solo lo que cambió
     val colorActual by viewModel.colorActual.collectAsState()
     val puntaje by viewModel.puntaje.collectAsState()
     val tiempoRestante by viewModel.tiempoRestante.collectAsState()
     val juegoTerminado by viewModel.juegoTerminado.collectAsState()
     val situacion by viewModel.situacion.collectAsState()
-//Variables que involucran a la rotación del juego
+
+    // Detecta si el dispositivo está en modo horizontal para ajustar los tamaños de los elementos
     val configuracion = LocalConfiguration.current
     val esHorizontal = configuracion.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    // Anima la transición de color del cuadro con una duración de medio segundo
     val colorAnimado by animateColorAsState(
         targetValue = colorActual,
         animationSpec = tween(durationMillis = 500)
@@ -47,6 +51,7 @@ fun GameScreen(viewModel: GameViewModel, onJuegoTerminado: () -> Unit) {
     LaunchedEffect(Unit) {
         viewModel.iniciarJuego()
     }
+
 
     LaunchedEffect(juegoTerminado) {
         if (juegoTerminado) {
@@ -80,7 +85,7 @@ fun GameScreen(viewModel: GameViewModel, onJuegoTerminado: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(if (esHorizontal) 8.dp else 32.dp))
-//En esta sección lo que hacemos es involucrar al tamaño para que al rotar se puedan visualizar las 6 opciones puesto que al rotar solo observamos 2.
+            // El cuadro de color reduce su tamaño en horizontal para que los 6 botones quepan en pantalla
             Box(
                 modifier = Modifier
                     .size(if (esHorizontal) 80.dp else 200.dp)
@@ -104,6 +109,7 @@ fun GameScreen(viewModel: GameViewModel, onJuegoTerminado: () -> Unit) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            // chunked(2) divide la lista de 6 colores en 3 filas de 2 botones cada una
             val filas = viewModel.colores.chunked(2)
             filas.forEach { fila ->
                 Row(
@@ -111,8 +117,10 @@ fun GameScreen(viewModel: GameViewModel, onJuegoTerminado: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     fila.forEach { (nombre, color) ->
+                        // MutableInteractionSource detecta si el botón está siendo presionado
                         val interactionSource = remember { MutableInteractionSource() }
                         val presionado by interactionSource.collectIsPressedAsState()
+                        // Animación de escala al presionar: encoge a 92% y vuelve a 100% al soltar
                         val escala by animateFloatAsState(
                             targetValue = if (presionado) 0.92f else 1f,
                             animationSpec = tween(durationMillis = 100)

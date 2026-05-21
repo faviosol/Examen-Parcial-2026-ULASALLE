@@ -17,11 +17,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
+// AndroidViewModel recibe el Application para acceder a SharedPreferences
 class GameViewModel(application: Application) : AndroidViewModel(application) {
 
+    // Almacena de forma persistente el récord, historial y número de partidas
     private val prefs = application.getSharedPreferences("juego_prefs", Context.MODE_PRIVATE)
 
+    // Cada Pair contiene el nombre del color (para comparar respuestas) y su valor visual (para mostrarlo)
     val colores = listOf(
         Pair("Rojo", Rojo),
         Pair("Verde", Verde),
@@ -30,10 +32,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         Pair("Naranja", Naranja),
         Pair("Morado", Morado)
     )
-
+    // Patrón de doble variable: _ privado y mutable (solo el ViewModel lo cambia),
     private val _colorActual = MutableStateFlow(Color.Red)
     val colorActual: StateFlow<Color> = _colorActual
 
+    // No se expone a la UI, se usa internamente para comparar con la respuesta del usuario
     private val _nombreColorActual = MutableStateFlow("Rojo")
 
     private val _puntaje = MutableStateFlow(0)
@@ -51,17 +54,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _highScore = MutableStateFlow(prefs.getInt("high_score", 0))
     val highScore: StateFlow<Int> = _highScore
 
-    // Cargamos el historial guardado en SharedPreferences al iniciar la app
+    // Al iniciar carga el historial persistido para continuar entre sesiones
     private val _historial = MutableStateFlow<List<GameResult>>(cargarHistorial())
     val historial: StateFlow<List<GameResult>> = _historial
 
     private var numeroPartida = prefs.getInt("numero_partida", 0)
     private var timerJob: Job? = null
 
-    //para que se pueda rotar la pantalla
+    // Evita que iniciarJuego() se ejecute más de una vez
     private var juegoIniciado = false
 
-    // Convierte el texto guardado "5,3,8" en una lista de GameResult
+    // SharedPreferences solo guarda texto, así que el historial"
+    // Al cargar, se divide por coma y se convierte cada valor en un GameResult
     private fun cargarHistorial(): List<GameResult> {
         val guardado = prefs.getString("historial", "") ?: ""
         if (guardado.isEmpty()) return emptyList()
@@ -70,7 +74,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Convierte la lista a texto "5,3,8" y la guarda en SharedPreferences
+    //funcion privada que almacena el historial
     private fun guardarHistorial(lista: List<GameResult>) {
         val texto = lista.joinToString(",") { it.score.toString() }
         prefs.edit().putString("historial", texto).apply()
@@ -78,10 +82,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun iniciarJuego() {
-        if (juegoIniciado) return
-        juegoIniciado = true
-        //Aqui usamos una forma que se conoce como patron de doble variable que consta de cambiar el acceso a privado en puntaje escribiendo antes _ de puntaje, tiempoRestante, juegoTerminado y situacion
-        //esto solo afecta a MutableStateFlow
+        if (juegoIniciado) return  // Protege contra doble inicio por recomposición de Compose
+        juegoIniciado = true //ocupa
         _puntaje.value = 0
         _tiempoRestante.value = 30
         _juegoTerminado.value = false
@@ -91,15 +93,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun reiniciarJuego() {
-        juegoIniciado = false
+        juegoIniciado = false  // Resetea la bandera para que iniciarJuego() pueda correr de nuevo
         iniciarJuego()
     }
 
     private fun iniciarTimer() {
-        timerJob?.cancel()
+        timerJob?.cancel()  // Cancela cualquier timer previo para evitar que corran dos a la vez
         timerJob = viewModelScope.launch {
             while (_tiempoRestante.value > 0) {
-                delay(1000L)
+                delay(1000L)  // Pausa 1 segundo sin bloquear la UI
                 _tiempoRestante.value = _tiempoRestante.value - 1
             }
             terminarJuego()
@@ -124,14 +126,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun seleccionarColor(nombre: String) {
-        if (_juegoTerminado.value) return
+        if (_juegoTerminado.value) return  // Ignora toques si el juego ya terminó
 
         if (nombre == _nombreColorActual.value) {
             _puntaje.value = _puntaje.value + 1
             _situacion.value = "¡Correcto!"
             generarNuevoColor()
         } else {
-            _situacion.value = "¡Incorrecto!"
+            _situacion.value = "¡Incorrecto!"  // El color no cambia si el usuario falla
         }
     }
 

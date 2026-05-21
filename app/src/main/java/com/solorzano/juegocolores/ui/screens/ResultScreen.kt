@@ -23,6 +23,7 @@ fun ResultScreen(viewModel: GameViewModel, onVolverAJugar: () -> Unit) {
     val historial by viewModel.historial.collectAsState()
     val highScore by viewModel.highScore.collectAsState()
 
+    // lastOrNull() obtiene la última partida sin crashear si la lista estuviera vacía
     val ultimaPartida = historial.lastOrNull()
 
     Scaffold { padding ->
@@ -64,6 +65,7 @@ fun ResultScreen(viewModel: GameViewModel, onVolverAJugar: () -> Unit) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // LazyColumn solo renderiza los elementos visibles en pantalla, eficiente para listas largas
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)

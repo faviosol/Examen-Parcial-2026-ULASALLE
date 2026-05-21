@@ -12,11 +12,12 @@ import com.solorzano.juegocolores.viewmodel.GameViewModel
 
 @Composable
 fun NavGraph() {
-    //Este archivo es muy interesante porque permite hacer un recuerdo en cuanto a la navegación por las interfaces, mediante la función rememberNavController
-    //nos permite recorrer adelante y atrás sin que se rompa diría que es como un GPS
+    // rememberNavController actúa como el GPS de la app: recuerda en qué pantalla estamos
     val navController = rememberNavController()
+    // El ViewModel se crea aquí y se comparte entre GameScreen y ResultScreen
+    // para que el puntaje no se pierda al cambiar de pantalla
     val viewModel: GameViewModel = viewModel()
-//Aqui simplemente lo que pasa es la navegación que esta separada del contexto de los puntajes del juego al momento de girar la pantalla
+
     NavHost(navController = navController, startDestination = "welcome") {
         composable("welcome") {
             WelcomeScreen(
@@ -38,6 +39,8 @@ fun NavGraph() {
                 viewModel = viewModel,
                 onVolverAJugar = {
                     viewModel.reiniciarJuego()
+                    // popUpTo limpia el stack hasta "welcome" para que al presionar atrás
+                    // desde el juego no regrese a la pantalla de resultados anterior
                     navController.navigate("game") {
                         popUpTo("welcome")
                     }
